@@ -1,0 +1,184 @@
+{
+  "A": [
+    { "label": "Avião", "image": "/images/A/aviao" },
+    { "label": "Abelha", "image": "/images/A/abelha" },
+    { "label": "Açúcar", "image": "/images/A/acucar" },
+    { "label": "Abacate", "image": "/images/A/abacate" },
+    { "label": "Abacaxi", "image": "/images/A/abacaxi" }
+  ],
+  "B": [
+    { "label": "Bola", "image": "/images/B/bola" },
+    { "label": "Borracha", "image": "/images/B/borracha" },
+    { "label": "Banana", "image": "/images/B/banana" },
+    { "label": "Barco", "image": "/images/B/barco" },
+    { "label": "Bombeiro", "image": "/images/B/bombeiro" }
+  ],
+  "C": [
+    { "label": "Cachorro", "image": "/images/C/cachorro" },
+    { "label": "Copo", "image": "/images/C/copo" },
+    { "label": "Casa", "image": "/images/C/casa" },
+    { "label": "Carro", "image": "/images/C/carro" },
+    { "label": "Coelho", "image": "/images/C/coelho" }
+  ],
+  "D": [
+    { "label": "Dado", "image": "/images/D/dado" },
+    { "label": "Dedo", "image": "/images/D/dedo" },
+    { "label": "Dente", "image": "/images/D/dente" },
+    { "label": "Dinheiro", "image": "/images/D/dinheiro" },
+    { "label": "Dinossauro", "image": "/images/D/dinossauro" }
+  ],
+  "E": [
+    { "label": "Elefante", "image": "/images/E/elefante" },
+    { "label": "Estrela", "image": "/images/E/estrela" },
+    { "label": "Escola", "image": "/images/E/escola" },
+    { "label": "Espelho", "image": "/images/E/espelho" },
+    { "label": "Estátua", "image": "/images/E/estatua" }
+  ],
+  "F": [
+    { "label": "Foca", "image": "/images/F/foca" },
+    { "label": "Fada", "image": "/images/F/fada" },
+    { "label": "Fogo", "image": "/images/F/fogo" },
+    { "label": "Faca", "image": "/images/F/faca" },
+    { "label": "Flor", "image": "/images/F/flor" }
+  ],
+  "G": [
+    { "label": "Gato", "image": "/images/G/gato" },
+    { "label": "Girafa", "image": "/images/G/girafa" },
+    { "label": "Galinha", "image": "/images/G/galinha" },
+    { "label": "Gelo", "image": "/images/G/gelo" },
+    { "label": "Garra", "image": "/images/G/garra" }
+  ],
+  "H": [
+    { "label": "Helicóptero", "image": "/images/H/helicoptero" },
+    { "label": "Herói", "image": "/images/H/heroi" },
+    { "label": "Hipopótamo", "image": "/images/H/hipopotamo" },
+    { "label": "Homem", "image": "/images/H/homem" },
+    { "label": "Hora", "image": "/images/H/hora" }
+  ],
+  "I": [
+    { "label": "Iate", "image": "/images/I/iate" },
+    { "label": "Igreja", "image": "/images/I/igreja" },
+    { "label": "Ilha", "image": "/images/I/ilha" },
+    { "label": "Índio", "image": "/images/I/indio" },
+    { "label": "Ioió", "image": "/images/I/ioio" }
+  ],
+  "J": [
+    { "label": "Jacaré", "image": "/images/J/jacare" },
+    { "label": "Jarra", "image": "/images/J/jarra" },
+    { "label": "Jipe", "image": "/images/J/jipe" },
+    { "label": "Joaninha", "image": "/images/J/joaninha" },
+    { "label": "Jogo", "image": "/images/J/jogo" }
+  ],
+  "K": [
+    { "label": "Karatê", "image": "/images/K/karate" },
+    { "label": "Kart", "image": "/images/K/kart" },
+    { "label": "Ketchup", "image": "/images/K/ketchup" },
+    { "label": "Kiwi", "image": "/images/K/kiwi" },
+    { "label": "Koala", "image": "/images/K/koala" }
+  ],
+  "L": [
+    { "label": "Lápis", "image": "/images/L/lapis" },
+    { "label": "Laranja", "image": "/images/L/laranja" },
+    { "label": "Leão", "image": "/images/L/leao" },
+    { "label": "Livro", "image": "/images/L/livro" },
+    { "label": "Lua", "image": "/images/L/lua" }
+  ],
+  "M": [
+    { "label": "Macaco", "image": "/images/M/macaco" },
+    { "label": "Mamão", "image": "/images/M/mamao" },
+    { "label": "Mão", "image": "/images/M/mao" },
+    { "label": "Meia", "image": "/images/M/meia" },
+    { "label": "Moto", "image": "/images/M/moto" }
+  ],
+  "N": [
+    { "label": "Nariz", "image": "/images/N/nariz" },
+    { "label": "Navio", "image": "/images/N/navio" },
+    { "label": "Neném", "image": "/images/N/nenem" },
+    { "label": "Noite", "image": "/images/N/noite" },
+    { "label": "Nuvem", "image": "/images/N/nuvem" }
+  ],
+  "O": [
+    { "label": "Olho", "image": "/images/O/olho" },
+    { "label": "Onça", "image": "/images/O/onca" },
+    { "label": "Osso", "image": "/images/O/osso" },
+    { "label": "Ostra", "image": "/images/O/ostra" },
+    { "label": "Ovo", "image": "/images/O/ovo" }
+  ],
+  "P": [
+    { "label": "Pato", "image": "/images/P/pato" },
+    { "label": "Pedra", "image": "/images/P/pedra" },
+    { "label": "Piano", "image": "/images/P/piano" },
+    { "label": "Pipa", "image": "/images/P/pipa" },
+    { "label": "Porta", "image": "/images/P/porta" }
+  ],
+  "Q": [
+    { "label": "Quadrado", "image": "/images/Q/quadrado" },
+    { "label": "Quati", "image": "/images/Q/quati" },
+    { "label": "Queijo", "image": "/images/Q/queijo" },
+    { "label": "Queixo", "image": "/images/Q/queixo" },
+    { "label": "Quilo", "image": "/images/Q/quilo" }
+  ],
+  "R": [
+    { "label": "Rã", "image": "/images/R/ra" },
+    { "label": "Rato", "image": "/images/R/rato" },
+    { "label": "Rédea", "image": "/images/R/redea" },
+    { "label": "Roda", "image": "/images/R/roda" },
+    { "label": "Rosa", "image": "/images/R/rosa" }
+  ],
+  "S": [
+    { "label": "Sala", "image": "/images/S/sala" },
+    { "label": "Sapo", "image": "/images/S/sapo" },
+    { "label": "Serra", "image": "/images/S/serra" },
+    { "label": "Sol", "image": "/images/S/sol" },
+    { "label": "Sorvete", "image": "/images/S/sorvete" }
+  ],
+  "T": [
+    { "label": "Tartaruga", "image": "/images/T/tartaruga" },
+    { "label": "Tatu", "image": "/images/T/tatu" },
+    { "label": "Teto", "image": "/images/T/teto" },
+    { "label": "Tigre", "image": "/images/T/tigre" },
+    { "label": "Tomate", "image": "/images/T/tomate" }
+  ],
+  "U": [
+    { "label": "Unha", "image": "/images/U/unha" },
+    { "label": "Uniforme", "image": "/images/U/uniforme" },
+    { "label": "Urso", "image": "/images/U/urso" },
+    { "label": "Urubu", "image": "/images/U/urubu" },
+    { "label": "Uva", "image": "/images/U/uva" }
+  ],
+  "V": [
+    { "label": "Vaca", "image": "/images/V/vaca" },
+    { "label": "Vela", "image": "/images/V/vela" },
+    { "label": "Vento", "image": "/images/V/vento" },
+    { "label": "Vidro", "image": "/images/V/vidro" },
+    { "label": "Violão", "image": "/images/V/violao" }
+  ],
+  "W": [
+    { "label": "Waffle", "image": "/images/W/waffle" },
+    { "label": "Walkman", "image": "/images/W/walkman" },
+    { "label": "Webcam", "image": "/images/W/webcan" },
+    { "label": "WiFi", "image": "/images/W/wifi" },
+    { "label": "Windsurf", "image": "/images/W/windsurf" }
+  ],
+  "X": [
+    { "label": "Xadrez", "image": "/images/X/xadrez" },
+    { "label": "Xale", "image": "/images/X/xale" },
+    { "label": "Xerox", "image": "/images/X/xerox" },
+    { "label": "Xícara", "image": "/images/X/xicara" },
+    { "label": "Xuxa", "image": "/images/X/xuxa" }
+  ],
+  "Y": [
+    { "label": "Yakisoba", "image": "/images/Y/yaksoba" },
+    { "label": "Yoga", "image": "/images/Y/yoga" },
+    { "label": "Yorkshire", "image": "/images/Y/yorkshire" },
+    { "label": "Youtuber", "image": "/images/Y/youtuber" },
+    { "label": "YPE", "image": "/images/Y/ype" }
+  ],
+  "Z": [
+    { "label": "Zebra", "image": "/images/Z/zebra" },
+    { "label": "Zero", "image": "/images/Z/zero" },
+    { "label": "Zíper", "image": "/images/Z/ziper" },
+    { "label": "Zoológico", "image": "/images/Z/zoologico" },
+    { "label": "Zumbi", "image": "/images/Z/zumbi" }
+  ]
+}
