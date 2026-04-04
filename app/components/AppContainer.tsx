@@ -8,7 +8,7 @@ import { SyllableBuilder, SyllableBuilderRef } from "./SyllableBuilder";
 import { FeedbackOverlay } from "./FeedbackOverlay";
 import { useAudioPlayer } from "@/app/hooks/useAudioPlayer";
 import { useAssetRotation } from "@/app/hooks/useAssetRotation";
-import { SyllableValidator } from "@/app/utils/SyllableValidator";
+import { SyllableValidator, VALID_SYLLABLES_SET } from "@/app/utils/SyllableValidator";
 import { Asset } from "@/app/types";
 import assetsMap from "@/app/data/assets_map.json";
 
@@ -16,9 +16,12 @@ interface AppContainerProps {
   showHomeButton?: boolean;
 }
 
+const EXTEND_TIMEOUT = 3000;
+
 export function AppContainer({ showHomeButton = false }: AppContainerProps) {
   const [firstLetter, setFirstLetter] = useState<string | null>(null);
   const [secondLetter, setSecondLetter] = useState<string | null>(null);
+  const [thirdLetter, setThirdLetter] = useState<string | null>(null);
   const [showFeedback, setShowFeedback] = useState(false);
   const [currentAsset, setCurrentAsset] = useState<Asset | null>(null);
   const [currentLabel, setCurrentLabel] = useState("");
@@ -28,12 +31,15 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
   const [processedSyllable, setProcessedSyllable] = useState("");
   const [usedLetters, setUsedLetters] = useState<string[]>([]);
   const [draggingLetter, setDraggingLetter] = useState<string | null>(null);
+  const [showExtendPrompt, setShowExtendPrompt] = useState(false);
 
   const lastAudioDurationRef = useRef(0);
   const syllableBuilderRef = useRef<SyllableBuilderRef>(null);
+  const extendTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const validationTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const { play, playLetterSound, playSyllable, playError, stop, isPlaying, error, audioDuration } = useAudioPlayer();
-  const { getNextAsset, getCurrentIndex } = useAssetRotation(assetsMap);
+  const { play, playLetterSound, playSyllable, playError, stop, isPlaying, error } = useAudioPlayer();
+  const { getNextAsset } = useAssetRotation(assetsMap);
 
   useEffect(() => {
     if (error) {
@@ -41,37 +47,120 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
     }
   }, [error]);
 
-  const currentSyllable = (firstLetter || "") + (secondLetter || "");
-  const isSyllableValid =
-    currentSyllable.length === 2 &&
-    SyllableValidator.validate(firstLetter!, secondLetter!);
+  const clearExtendTimeout = useCallback(() => {
+    if (extendTimeoutRef.current) {
+      clearTimeout(extendTimeoutRef.current);
+      extendTimeoutRef.current = null;
+    }
+    setShowExtendPrompt(false);
+  }, []);
+
+  const clearValidationTimeout = useCallback(() => {
+    if (validationTimeoutRef.current) {
+      clearTimeout(validationTimeoutRef.current);
+      validationTimeoutRef.current = null;
+    }
+  }, []);
 
   const handleClear = useCallback(() => {
+    clearExtendTimeout();
+    clearValidationTimeout();
     setFirstLetter(null);
     setSecondLetter(null);
+    setThirdLetter(null);
     setShowSyllableResult(false);
     setFormedSyllable("");
     setUsedLetters([]);
-  }, []);
+    setShowExtendPrompt(false);
+  }, [clearExtendTimeout, clearValidationTimeout]);
 
   useEffect(() => {
-    if (currentSyllable.length === 0) {
+    const hasLetters = [firstLetter, secondLetter, thirdLetter].some(l => l !== null);
+    if (!hasLetters) {
       setShowSyllableResult(false);
       setFormedSyllable("");
+      setShowExtendPrompt(false);
     }
-  }, [currentSyllable]);
+  }, [firstLetter, secondLetter, thirdLetter]);
 
   useEffect(() => {
     if (processedSyllable && showSyllableResult) {
-      const delay = !isSyllableValid 
-        ? 2000 
+      clearExtendTimeout();
+      const delay = !VALID_SYLLABLES_SET.has(processedSyllable.toUpperCase())
+        ? 2000
         : (lastAudioDurationRef.current * 1000) + 500;
       const timer = setTimeout(() => {
         handleClear();
       }, delay);
       return () => clearTimeout(timer);
     }
-  }, [processedSyllable, showSyllableResult, handleClear, isSyllableValid]);
+  }, [processedSyllable, showSyllableResult, handleClear, clearExtendTimeout]);
+
+  const validateCurrentSyllable = useCallback((letters: string[]) => {
+    const validLetters = letters.filter(Boolean);
+    if (validLetters.length < 2) return null;
+    
+    const syllable2 = validLetters.slice(0, 2).join("").toUpperCase();
+    const isValid2 = validLetters.length === 2 && VALID_SYLLABLES_SET.has(syllable2);
+    
+    if (validLetters.length === 3) {
+      const syllable3 = validLetters.join("").toUpperCase();
+      const isValid3 = SyllableValidator.validateMultiple(validLetters);
+      if (isValid3) return { valid: true, syllable: syllable3, is3Letters: true };
+      if (isValid2) return { valid: true, syllable: syllable2, is3Letters: false };
+      return { valid: false, syllable: "", is3Letters: false };
+    }
+    
+    if (validLetters.length === 2 && isValid2) {
+      const canExtend = SyllableValidator.canBeExtended(validLetters);
+      return { valid: true, syllable: syllable2, canExtend, is3Letters: false };
+    }
+    
+    return null;
+  }, []);
+
+  const processSyllableResult = useCallback(async (letters: string[]) => {
+    clearExtendTimeout();
+    clearValidationTimeout();
+    
+    const validLetters = letters.filter(Boolean);
+    if (validLetters.length < 2) return;
+
+    const result = validateCurrentSyllable(validLetters);
+    if (!result || !result.valid) {
+      setFormedSyllable(validLetters.join("").toUpperCase());
+      setShowSyllableResult(true);
+      setProcessedSyllable(validLetters.join(""));
+      
+      await new Promise(resolve => setTimeout(resolve, 700));
+      if (isPlaying) stop();
+      await playError();
+      return;
+    }
+
+    if (result.canExtend && validLetters.length === 2) {
+      setShowExtendPrompt(true);
+      extendTimeoutRef.current = setTimeout(async () => {
+        setShowExtendPrompt(false);
+        setFormedSyllable(result.syllable);
+        setShowSyllableResult(true);
+        setProcessedSyllable(validLetters.join(""));
+        
+        await new Promise(resolve => setTimeout(resolve, 700));
+        if (isPlaying) stop();
+        await playSyllable(result.syllable.toLowerCase());
+      }, EXTEND_TIMEOUT);
+      return;
+    }
+
+    setFormedSyllable(result.syllable);
+    setShowSyllableResult(true);
+    setProcessedSyllable(validLetters.join(""));
+    
+    await new Promise(resolve => setTimeout(resolve, 700));
+    if (isPlaying) stop();
+    await playSyllable(result.syllable.toLowerCase());
+  }, [clearExtendTimeout, clearValidationTimeout, validateCurrentSyllable, isPlaying, stop, playSyllable, playError]);
 
   const handleLetterClick = useCallback(
     (letter: string) => {
@@ -98,29 +187,7 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
     setDraggingLetter(letter);
   }, []);
 
-  const processSyllableResult = useCallback(async (letter1: string, letter2: string) => {
-    const syllable = letter1 + letter2;
-    const fullSyllable = syllable.toUpperCase();
-    const isValid = SyllableValidator.validate(letter1, letter2);
-
-    setFormedSyllable(fullSyllable);
-    setShowSyllableResult(true);
-    setProcessedSyllable(syllable);
-
-    await new Promise(resolve => setTimeout(resolve, 700));
-
-    if (isPlaying) {
-      stop();
-    }
-
-    if (isValid) {
-      await playSyllable(fullSyllable.toLowerCase());
-    } else {
-      await playError();
-    }
-  }, [isPlaying, stop, playSyllable, playError]);
-
-  const handleDrop = useCallback(async (slot: 1 | 2, letterFromSlot?: string) => {
+  const handleDrop = useCallback(async (slot: 1 | 2 | 3, letterFromSlot?: string) => {
     const letter = letterFromSlot || draggingLetter;
     if (!letter) return;
     
@@ -128,14 +195,24 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
       stop();
     }
 
+    clearExtendTimeout();
+
     if (slot === 1 && !firstLetter) {
       setFirstLetter(letter);
       setUsedLetters(prev => [...prev, letter]);
       if (!letterFromSlot) setDraggingLetter(null);
       await playLetterSound(letter);
       
-      if (letter && secondLetter) {
-        await processSyllableResult(letter, secondLetter);
+      const newLetters = [letter, secondLetter, thirdLetter] as (string | null)[];
+      const result = validateCurrentSyllable(newLetters.filter(Boolean) as string[]);
+      
+      if (result && result.valid && !result.canExtend) {
+        await processSyllableResult(newLetters.filter(Boolean) as string[]);
+      } else if (result && result.canExtend) {
+        clearValidationTimeout();
+        validationTimeoutRef.current = setTimeout(async () => {
+          await processSyllableResult(newLetters.filter(Boolean) as string[]);
+        }, 100);
       }
     } else if (slot === 2 && !secondLetter) {
       setSecondLetter(letter);
@@ -143,84 +220,102 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
       if (!letterFromSlot) setDraggingLetter(null);
       await playLetterSound(letter);
       
-      if (letter && firstLetter) {
-        await processSyllableResult(firstLetter, letter);
+      const newLetters = [firstLetter, letter, thirdLetter] as (string | null)[];
+      const result = validateCurrentSyllable(newLetters.filter(Boolean) as string[]);
+      
+      if (result && result.valid && !result.canExtend) {
+        await processSyllableResult(newLetters.filter(Boolean) as string[]);
+      } else if (result && result.canExtend) {
+        clearValidationTimeout();
+        validationTimeoutRef.current = setTimeout(async () => {
+          await processSyllableResult(newLetters.filter(Boolean) as string[]);
+        }, 100);
       }
+    } else if (slot === 3 && !thirdLetter) {
+      setThirdLetter(letter);
+      setUsedLetters(prev => [...prev, letter]);
+      if (!letterFromSlot) setDraggingLetter(null);
+      await playLetterSound(letter);
+      
+      const newLetters = [firstLetter, secondLetter, letter] as (string | null)[];
+      await processSyllableResult(newLetters.filter(Boolean) as string[]);
     }
-  }, [draggingLetter, firstLetter, secondLetter, isPlaying, stop, playLetterSound, processSyllableResult]);
+  }, [draggingLetter, firstLetter, secondLetter, thirdLetter, isPlaying, stop, playLetterSound, processSyllableResult, validateCurrentSyllable, clearExtendTimeout, clearValidationTimeout]);
 
   const handleDragEnd = useCallback(
     async (letter: string, x: number, y: number) => {
       setIsDragging(false);
 
-      const firstSlot = syllableBuilderRef.current?.slot1?.getBoundingClientRect();
-      const secondSlot = syllableBuilderRef.current?.slot2?.getBoundingClientRect();
+      const slot1 = syllableBuilderRef.current?.slot1?.getBoundingClientRect();
+      const slot2 = syllableBuilderRef.current?.slot2?.getBoundingClientRect();
+      const slot3 = syllableBuilderRef.current?.slot3?.getBoundingClientRect();
 
-      if (!firstSlot || !secondSlot) return;
+      if (!slot1 || !slot2 || !slot3) return;
       
-      const isOverFirstSlot = 
-        x >= firstSlot.left && 
-        x <= firstSlot.right && 
-        y >= firstSlot.top && 
-        y <= firstSlot.bottom;
+      const slots = [
+        { rect: slot1, letter: firstLetter, setLetter: setFirstLetter, slot: 1 as const },
+        { rect: slot2, letter: secondLetter, setLetter: setSecondLetter, slot: 2 as const },
+        { rect: slot3, letter: thirdLetter, setLetter: setThirdLetter, slot: 3 as const },
+      ];
       
-      const isOverSecondSlot = 
-        x >= secondSlot.left && 
-        x <= secondSlot.right && 
-        y >= secondSlot.top && 
-        y <= secondSlot.bottom;
-
-      if (isOverFirstSlot || isOverSecondSlot) {
-        if (isPlaying) {
-          stop();
+      const hoveredSlots: { slot: 1 | 2 | 3; dist: number; setLetter: typeof setFirstLetter }[] = [];
+      
+      for (const s of slots) {
+        const isOver = x >= s.rect.left && x <= s.rect.right && y >= s.rect.top && y <= s.rect.bottom;
+        if (isOver && !s.letter) {
+          const center = { x: s.rect.left + s.rect.width / 2, y: s.rect.top + s.rect.height / 2 };
+          const dist = Math.hypot(x - center.x, y - center.y);
+          hoveredSlots.push({ slot: s.slot, dist, setLetter: s.setLetter });
         }
+      }
 
-        if (isOverFirstSlot && isOverSecondSlot) {
-          const firstCenter = {
-            x: firstSlot.left + firstSlot.width / 2,
-            y: firstSlot.top + firstSlot.height / 2,
-          };
-          const secondCenter = {
-            x: secondSlot.left + secondSlot.width / 2,
-            y: secondSlot.top + secondSlot.height / 2,
-          };
+      if (hoveredSlots.length > 0) {
+        if (isPlaying) stop();
 
-          const distToFirst = Math.hypot(x - firstCenter.x, y - firstCenter.y);
-          const distToSecond = Math.hypot(x - secondCenter.x, y - secondCenter.y);
-
-          if (distToFirst < distToSecond) {
-            if (!firstLetter) {
-              setFirstLetter(letter);
-              setUsedLetters((prev) => [...prev, letter]);
-              await playLetterSound(letter);
-            }
-          } else {
-            if (!secondLetter) {
-              setSecondLetter(letter);
-              setUsedLetters((prev) => [...prev, letter]);
-              await playLetterSound(letter);
-            }
-          }
-        } else if (isOverFirstSlot && !firstLetter) {
+        hoveredSlots.sort((a, b) => a.dist - b.dist);
+        const target = hoveredSlots[0];
+        
+        if (target.slot === 1) {
           setFirstLetter(letter);
-          setUsedLetters(prev => [...prev, letter]);
+          setUsedLetters((prev) => [...prev, letter]);
           await playLetterSound(letter);
           
-          if (letter && secondLetter) {
-            await processSyllableResult(letter, secondLetter);
+          const newLetters = [letter, secondLetter, thirdLetter] as (string | null)[];
+          const result = validateCurrentSyllable(newLetters.filter(Boolean) as string[]);
+          if (result && result.valid && !result.canExtend) {
+            await processSyllableResult(newLetters.filter(Boolean) as string[]);
+          } else if (result && result.canExtend) {
+            clearValidationTimeout();
+            validationTimeoutRef.current = setTimeout(async () => {
+              await processSyllableResult(newLetters.filter(Boolean) as string[]);
+            }, 100);
           }
-        } else if (isOverSecondSlot && !secondLetter) {
+        } else if (target.slot === 2) {
           setSecondLetter(letter);
-          setUsedLetters(prev => [...prev, letter]);
+          setUsedLetters((prev) => [...prev, letter]);
           await playLetterSound(letter);
           
-          if (letter && firstLetter) {
-            await processSyllableResult(firstLetter, letter);
+          const newLetters = [firstLetter, letter, thirdLetter] as (string | null)[];
+          const result = validateCurrentSyllable(newLetters.filter(Boolean) as string[]);
+          if (result && result.valid && !result.canExtend) {
+            await processSyllableResult(newLetters.filter(Boolean) as string[]);
+          } else if (result && result.canExtend) {
+            clearValidationTimeout();
+            validationTimeoutRef.current = setTimeout(async () => {
+              await processSyllableResult(newLetters.filter(Boolean) as string[]);
+            }, 100);
           }
+        } else if (target.slot === 3) {
+          setThirdLetter(letter);
+          setUsedLetters((prev) => [...prev, letter]);
+          await playLetterSound(letter);
+          
+          const newLetters = [firstLetter, secondLetter, letter] as (string | null)[];
+          await processSyllableResult(newLetters.filter(Boolean) as string[]);
         }
       }
     },
-    [isPlaying, stop, firstLetter, secondLetter, playLetterSound, processSyllableResult]
+    [isPlaying, stop, firstLetter, secondLetter, thirdLetter, playLetterSound, processSyllableResult, validateCurrentSyllable, clearValidationTimeout]
   );
 
   const handleCloseFeedback = useCallback(() => {
@@ -228,6 +323,12 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
     setCurrentAsset(null);
     setCurrentLabel("");
   }, []);
+
+  const currentSyllable = [firstLetter, secondLetter, thirdLetter];
+  const filledLetters = currentSyllable.filter(Boolean) as string[];
+  
+  const isSyllableValid = filledLetters.length >= 2 && validateCurrentSyllable(filledLetters)?.valid === true && !validateCurrentSyllable(filledLetters)?.canExtend;
+  const isSyllableInvalid = filledLetters.length >= 2 && validateCurrentSyllable(filledLetters) === null;
 
   return (
     <div className="min-h-screen relative overflow-hidden flex flex-col items-center gap-8 py-8">
@@ -278,17 +379,18 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
         </div>
       </header>
 
-      <div className="flex flex-col items-center gap-4 z-10">
+      <div className="flex flex-col items-center gap-4 z-10 relative">
         <SyllableBuilder
           ref={syllableBuilderRef}
-          syllable={[firstLetter, secondLetter]}
-          isValid={currentSyllable.length === 2 ? isSyllableValid : undefined}
-          isInvalid={currentSyllable.length === 2 && !isSyllableValid}
+          syllable={currentSyllable}
+          isValid={filledLetters.length >= 2 ? isSyllableValid : undefined}
+          isInvalid={filledLetters.length >= 2 ? isSyllableInvalid : undefined}
           onDrop={handleDrop}
           isDragging={isDragging}
           draggingLetter={draggingLetter}
           showSyllableResult={showSyllableResult}
           formedSyllable={formedSyllable}
+          showExtendPrompt={showExtendPrompt}
         />
       </div>
 
