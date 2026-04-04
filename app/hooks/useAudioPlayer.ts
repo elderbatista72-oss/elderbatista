@@ -2,7 +2,6 @@
 
 import { useRef, useCallback, useState, useEffect } from "react";
 import { getPreloadedAudio } from "./useAssetPreloader";
-import { VALID_SYLLABLES_SET } from "../utils/SyllableValidator";
 
 interface UseAudioPlayerReturn {
   play: (letter: string, name?: string, assetIndex?: number) => Promise<void>;
@@ -74,13 +73,6 @@ export function useAudioPlayer(): UseAudioPlayerReturn {
     if (name && assetIndex !== undefined) {
       const normalizedName = name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ç/g, "c").replace(/á/g, "a").replace(/é/g, "e").replace(/í/g, "i").replace(/ó/g, "o").replace(/ú/g, "u").replace(/ã/g, "a").replace(/õ/g, "o");
       audioPath = `/assets/sons/${letter.toUpperCase()}_${normalizedName}.mp3`;
-    } else if (letter.length === 2) {
-      const upperLetter = letter.toUpperCase();
-      if (!VALID_SYLLABLES_SET.has(upperLetter)) {
-        return;
-      }
-      const firstLetter = letter[0].toUpperCase();
-      audioPath = `/assets/sons/silabas/${firstLetter}_${letter.toLowerCase()}.mp3`;
     } else {
       audioPath = `/assets/sons/${letter.toUpperCase()}.mp3`;
     }
@@ -98,22 +90,13 @@ export function useAudioPlayer(): UseAudioPlayerReturn {
     }
   }, [playPreloadedAudio]);
 
-  const playSyllable = useCallback(async (syllable: string) => {
-    const upperSyllable = syllable.toUpperCase();
-    if (!VALID_SYLLABLES_SET.has(upperSyllable)) {
-      return;
-    }
-    const firstLetter = syllable[0].toUpperCase();
-    const normalizedSyllable = syllable.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    const audioPath = `/assets/sons/silabas/${firstLetter}_${normalizedSyllable}.mp3`;
-
-    await playPreloadedAudio(audioPath);
-  }, [playPreloadedAudio]);
+  const playSyllable = useCallback(async (_syllable: string) => {
+    return;
+  }, []);
 
   const playError = useCallback(async () => {
-    const audioPath = "/assets/sons/silabas/Aviso.mp3";
-    await playPreloadedAudio(audioPath);
-  }, [playPreloadedAudio]);
+    return;
+  }, []);
 
   const stop = useCallback(() => {
     if (activeAudioRef.current) {

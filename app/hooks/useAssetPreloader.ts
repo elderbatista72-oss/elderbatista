@@ -28,12 +28,6 @@ function getAudioPath(letter: string, name?: string): string {
   return `/assets/sons/letras/${letter.toUpperCase()}.mp3`;
 }
 
-function getSyllableAudioPath(syllable: string): string {
-  const firstLetter = syllable[0].toUpperCase();
-  const normalizedSyllable = syllable.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  return `/assets/sons/silabas/${firstLetter}_${normalizedSyllable}.mp3`;
-}
-
 export function getPreloadedAudio(src: string): HTMLAudioElement | undefined {
   return preloadedAudios.get(src);
 }
@@ -61,7 +55,6 @@ export async function preloadAllAssets(onProgress?: ProgressCallback): Promise<v
   
   const imagePaths: string[] = [];
   const audioPaths: string[] = [];
-  const syllableAudios = new Set<string>();
 
   for (const letter of letters) {
     const assets = assetsMap[letter as keyof typeof assetsMap];
@@ -69,16 +62,9 @@ export async function preloadAllAssets(onProgress?: ProgressCallback): Promise<v
     
     const audioPath = getAudioPath(letter);
     audioPaths.push(audioPath);
-
-    for (const vowel of ["a", "e", "i", "o", "u"]) {
-      syllableAudios.add(getSyllableAudioPath(letter + vowel));
-    }
   }
 
-  syllableAudios.add("/assets/sons/silabas/Aviso.mp3");
-
-  const allAudioPaths = [...audioPaths, ...Array.from(syllableAudios)];
-  const totalItems = imagePaths.length + allAudioPaths.length;
+  const totalItems = imagePaths.length + audioPaths.length;
   let loadedItems = 0;
 
   const updateProgress = () => {
@@ -97,7 +83,7 @@ export async function preloadAllAssets(onProgress?: ProgressCallback): Promise<v
     });
   });
 
-  const audioPromises: Promise<void>[] = allAudioPaths.map((audioPath) => {
+  const audioPromises: Promise<void>[] = audioPaths.map((audioPath) => {
     return preloadAudio(audioPath).then(updateProgress);
   });
 
