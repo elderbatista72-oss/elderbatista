@@ -17,20 +17,7 @@ export function ExplorationGrid({
   onDragEnd,
 }: ExplorationGridProps) {
   return (
-    <div
-      className={`
-        grid
-        grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-9
-        gap-2 md:gap-4
-        p-3 md:p-6
-        w-full max-w-5xl
-        mx-auto
-        rounded-3xl
-        bg-white/60
-        backdrop-blur-sm
-        shadow-xl
-      `}
-    >
+    <div className="exploration-grid">
       {letters.map((letter) => (
         <LetterCard
           key={letter}

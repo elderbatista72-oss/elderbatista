@@ -49,6 +49,7 @@ export function AssetImage({ imagePath, alt, className, priority }: AssetImagePr
       sizes="(max-width: 768px) 192px, 256px"
       priority={priority}
       className={`object-contain p-2 ${className}`}
+      style={className?.includes('feedback') ? { position: 'relative', width: '100%', height: '100%' } : undefined}
     />
   );
 }

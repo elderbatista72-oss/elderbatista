@@ -1,7 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
-
 interface SyllableSlotsProps {
   totalSlots: number;
   selectedSyllables: string[];
@@ -13,9 +11,9 @@ interface SyllableSlotsProps {
 export function SyllableSlots({ totalSlots, selectedSyllables, isCorrect, showResult, syllableGroups }: SyllableSlotsProps) {
   const slots = Array.from({ length: totalSlots }, (_, i) => i);
 
-  const getSlotColor = (index: number) => {
-    if (!showResult) return "bg-white";
-    return isCorrect ? "bg-green-500" : "bg-red-500";
+  const getSlotClass = () => {
+    if (!showResult) return '';
+    return isCorrect ? 'correct' : 'incorrect';
   };
 
   const showSeparator = (index: number) => {
@@ -25,28 +23,15 @@ export function SyllableSlots({ totalSlots, selectedSyllables, isCorrect, showRe
   };
 
   return (
-    <div className="flex flex-wrap justify-center items-center gap-1 sm:gap-2">
+    <div className="syllable-slots-container">
       {slots.map((slot, index) => (
-        <div key={slot} className="flex items-center gap-1 sm:gap-2">
+        <div key={slot} style={{ display: 'flex', alignItems: 'center' }}>
           {showSeparator(index) && (
-            <span className="text-sky-400 font-bold text-xl sm:text-2xl mx-1">-</span>
+            <span className="syllable-separator">-</span>
           )}
-          <motion.div
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.15, delay: index * 0.05 }}
-            className={`
-              w-10 h-10 xs:w-12 xs:h-12 sm:w-14 sm:h-14
-              text-lg xs:text-xl sm:text-2xl
-              rounded-lg sm:rounded-xl border-2 sm:border-4 border-sky-400 
-              flex items-center justify-center
-              font-bold text-sky-600
-              transition-colors duration-200
-              ${getSlotColor(index)}
-            `}
-          >
+          <div className={`syllable-slot ${getSlotClass()}`}>
             {selectedSyllables[index] || ""}
-          </motion.div>
+          </div>
         </div>
       ))}
     </div>

@@ -42,15 +42,15 @@ export function FeedbackOverlay({
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.8 }}
           transition={{ type: "spring", stiffness: 300, damping: 25 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+          className="modal-overlay"
         >
           <motion.div
             layoutId="feedback-card"
-            className="bg-white rounded-3xl p-8 md:p-12 shadow-2xl flex flex-col items-center gap-6 max-w-sm md:max-w-md border-4 border-amber-200"
+            className="modal-card feedback-card"
           >
             <motion.div
               layoutId="feedback-image"
-              className="w-48 h-48 md:w-64 md:h-64 relative bg-white rounded-2xl overflow-hidden border-4 border-sky-200"
+              className="feedback-image-container"
             >
               <AssetImage
                 imagePath={image}
@@ -60,8 +60,7 @@ export function FeedbackOverlay({
             </motion.div>
             <motion.h2
               layoutId="feedback-label"
-              className="text-3xl md:text-4xl font-bold text-sky-500 text-center"
-              style={{ letterSpacing: "0.1em" }}
+              className="feedback-label"
             >
               {label}
             </motion.h2>

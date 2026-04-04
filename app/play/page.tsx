@@ -29,53 +29,35 @@ export default function PlayPage() {
   const podeIniciar = quantidade !== null && dificuldade !== null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-100 to-amber-200 flex flex-col items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-8 max-w-md w-full">
-        <div className="flex justify-start mb-4">
+    <div className="config-screen">
+      <div className="config-card">
+        <div className="config-back">
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={() => router.push("/")}
-            className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-xl shadow-md flex items-center gap-2"
+            onClick={() => router.push("/home")}
+            className="btn-ludic config-back-btn"
           >
-            <span className="text-lg">←</span>
+            <span>←</span>
             <span>Voltar</span>
           </motion.button>
         </div>
 
-        <header className="text-center mb-6">
-          <h1
-            className="font-bold text-sky-600 text-3xl sm:text-4xl mb-2"
-            style={{
-              fontFamily: "'Comic Neue', cursive",
-              transform: "rotate(-3deg)",
-              textShadow: "2px 2px 0px #bae6fd, 3px 3px 0px #7dd3fc"
-            }}
-          >
-            LETROCA
-          </h1>
-          <p className="text-gray-600 font-medium">Vamos jogar!</p>
+        <header className="config-header">
+          <h1 className="title-main" style={{ fontSize: 'clamp(1.5rem, 3vw, 2.5rem)' }}>LETRICA</h1>
+          <p className="config-subtitle">Vamos jogar!</p>
         </header>
 
-        <section className="mb-6">
-          <h2 className="text-lg sm:text-xl font-bold text-gray-700 mb-3 text-center">
-            Quantas palavras você quer responder?
-          </h2>
-          <div className="flex justify-center gap-2 sm:gap-3">
+        <section className="config-section">
+          <h2 className="config-section-title">Quantas palavras você quer responder?</h2>
+          <div className="config-quantidade-buttons">
             {quantidades.map((q) => (
               <motion.button
                 key={q}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setQuantidade(q)}
-                className={`
-                  w-14 h-14 sm:w-16 sm:h-16 rounded-xl font-bold text-lg sm:text-xl
-                  shadow-md transition-all duration-200
-                  ${quantidade === q
-                    ? "bg-sky-500 text-white shadow-lg scale-105"
-                    : "bg-gray-100 text-gray-700 hover:bg-gray-200"
-                  }
-                `}
+                className={`config-number-btn ${quantidade === q ? 'active' : ''}`}
               >
                 {q}
               </motion.button>
@@ -83,31 +65,20 @@ export default function PlayPage() {
           </div>
         </section>
 
-        <section className="mb-6">
-          <h2 className="text-lg sm:text-xl font-bold text-gray-700 mb-3 text-center">
-            Qual a dificuldade?
-          </h2>
-          <div className="flex flex-col gap-2">
+        <section className="config-section">
+          <h2 className="config-section-title">Qual a dificuldade?</h2>
+          <div className="config-dificuldade-buttons">
             {dificuldades.map((d) => (
               <motion.button
                 key={d.value}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setDificuldade(d.value)}
-                className={`
-                  flex items-center gap-3 p-3 rounded-xl
-                  shadow-md transition-all duration-200 text-left
-                  ${dificuldade === d.value
-                    ? "bg-sky-100 border-2 border-sky-500"
-                    : "bg-gray-50 hover:bg-gray-100 border-2 border-transparent"
-                  }
-                `}
+                className={`config-dificuldade-btn ${dificuldade === d.value ? 'active' : ''}`}
               >
-                <span className="text-2xl">{d.emoji}</span>
-                <div className="flex-1">
-                  <span className="font-bold text-gray-700">{d.label}</span>
-                </div>
-                <span className="text-sm text-gray-500">{d.desc}</span>
+                <span className="config-dificuldade-emoji">{d.emoji}</span>
+                <span className="config-dificuldade-label">{d.label}</span>
+                <span className="config-dificuldade-desc">{d.desc}</span>
               </motion.button>
             ))}
           </div>
@@ -118,14 +89,7 @@ export default function PlayPage() {
           whileTap={podeIniciar ? { scale: 0.95 } : {}}
           onClick={handleIniciar}
           disabled={!podeIniciar}
-          className={`
-            w-full py-4 rounded-xl font-bold text-xl
-            shadow-lg transition-all duration-200
-            ${podeIniciar
-              ? "bg-green-500 hover:bg-green-600 text-white"
-              : "bg-gray-300 text-gray-500 cursor-not-allowed"
-            }
-          `}
+          className={`btn-ludic btn-ludic-success config-iniciar-btn ${!podeIniciar ? 'disabled' : ''}`}
         >
           Iniciar
         </motion.button>

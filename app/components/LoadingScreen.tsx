@@ -48,29 +48,20 @@ export function LoadingScreen({ onLoaded, progress, total }: LoadingScreenProps)
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-b from-amber-100 to-amber-200"
+      className="loading-screen"
     >
       <motion.div
         initial={{ scale: 0.8, rotate: -5 }}
         animate={{ scale: 1, rotate: 0 }}
         transition={{ type: "spring", stiffness: 200, damping: 15 }}
-        className="bg-sky-200 rounded-2xl px-12 py-6 shadow-2xl mb-8"
+        className="loading-logo-container"
       >
-        <h1
-          className="text-6xl md:text-7xl font-bold text-sky-600"
-          style={{
-            fontFamily: "'Comic Neue', cursive",
-            transform: "rotate(-3deg)",
-            textShadow: "3px 3px 0px #bae6fd, 5px 5px 0px #7dd3fc",
-          }}
-        >
-          LETROCA
-        </h1>
+        <h1 className="title-main">LETRICA</h1>
       </motion.div>
 
-      <div className="w-64 h-2 bg-white/50 rounded-full overflow-hidden">
+      <div className="loading-progress-bar">
         <motion.div
-          className="h-full bg-sky-400 rounded-full"
+          className="loading-progress-fill"
           initial={{ width: 0 }}
           animate={{ width: `${actualProgress}%` }}
           transition={{ duration: 0.1 }}
@@ -80,33 +71,16 @@ export function LoadingScreen({ onLoaded, progress, total }: LoadingScreenProps)
       <motion.div
         animate={{ rotate: 360 }}
         transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-        className="mt-6"
+        className="loading-spinner"
       >
-        <svg
-          width="32"
-          height="32"
-          viewBox="0 0 24 24"
-          fill="none"
-          className="text-sky-500"
-        >
-          <path
-            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"
-            fill="currentColor"
-            opacity="0.3"
-          />
-          <path
-            d="M12 2v4"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z" fill="currentColor" opacity="0.3" />
+          <path d="M12 2v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
       </motion.div>
 
       {total && total > 0 && (
-        <p className="mt-4 text-sky-600 font-medium">
-          Carregando recursos... {Math.round((progress || 0) / total * 100)}%
-        </p>
+        <p className="loading-text">Carregando recursos... {Math.round((progress || 0) / total * 100)}%</p>
       )}
     </motion.div>
   );

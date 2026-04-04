@@ -331,55 +331,39 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
   const isSyllableInvalid = filledLetters.length >= 2 && validateCurrentSyllable(filledLetters) === null;
 
   return (
-    <div className="min-h-screen relative overflow-hidden flex flex-col items-center gap-8 py-8">
-      <div className="absolute inset-0 bg-gradient-to-b from-amber-100 to-amber-200" />
-      <div className="absolute inset-0 backdrop-blur-sm" />
+    <div className="alfabeto-container">
       {error && (
-        <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded z-10">
+        <div className="error-banner">
           {error}
         </div>
       )}
-      <header className="text-center z-10">
-        <div className="bg-sky-200 rounded-2xl shadow-lg inline-block px-8 py-4 mb-4">
-          <h1
-            className="font-bold text-sky-600 text-5xl md:text-6xl"
-            style={{ 
-              fontFamily: "'Comic Neue', cursive",
-              transform: "rotate(-3deg)",
-              textShadow: "3px 3px 0px #bae6fd, 5px 5px 0px #7dd3fc"
-            }}
-          >
-            LETROCA
-          </h1>
-        </div>
-        <p className="text-black font-medium mt-4 text-lg">
-          Clique para ouvir • Arraste até os quadrados para formar sílaba
-        </p>
-        <div className="flex gap-4 justify-center mt-4">
+      
+      <header className="alfabeto-header">
+        <div className="alfabeto-header-left">
           {showHomeButton && (
-            <Link href="/">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="bg-sky-500 text-white font-bold py-2 px-6 rounded-xl shadow-lg"
-              >
+            <Link href="/home">
+              <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="btn-ludic">
                 Início
               </motion.button>
             </Link>
           )}
           <Link href="/play">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-xl shadow-lg"
-            >
+            <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} className="btn-ludic btn-ludic-success">
               Criar Palavras
             </motion.button>
           </Link>
         </div>
+        
+        <div className="alfabeto-header-center">
+          <h1 className="title-main">LETRICA</h1>
+        </div>
+        
+        <div className="alfabeto-header-right">
+          <p className="alfabeto-instruction">Clique para ouvir • Arraste até os quadrados para formar sílaba</p>
+        </div>
       </header>
 
-      <div className="flex flex-col items-center gap-4 z-10 relative">
+      <div className="alfabeto-slots-container">
         <SyllableBuilder
           ref={syllableBuilderRef}
           syllable={currentSyllable}
