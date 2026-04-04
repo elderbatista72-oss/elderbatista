@@ -46,6 +46,7 @@ export function AssetImage({ imagePath, alt, className, priority }: AssetImagePr
       src={src}
       alt={alt}
       fill
+      sizes="(max-width: 768px) 192px, 256px"
       priority={priority}
       className={`object-contain p-2 ${className}`}
     />

@@ -11,7 +11,7 @@ export interface SyllableBuilderRef {
 }
 
 export const SyllableBuilder = forwardRef<SyllableBuilderRef, SyllableBuilderProps>(
-  function SyllableBuilder({ syllable, isValid, isInvalid, onDrop, isDragging = false, draggingLetter = null, showSyllableResult = false, formedSyllable = "", showExtendPrompt = false }, ref) {
+  function SyllableBuilder({ syllable, isValid, isInvalid, isDragging = false, showSyllableResult = false, formedSyllable = "", showExtendPrompt = false }, ref) {
     const internalSlot1Ref = useRef<HTMLDivElement>(null);
     const internalSlot2Ref = useRef<HTMLDivElement>(null);
     const internalSlot3Ref = useRef<HTMLDivElement>(null);
@@ -22,12 +22,6 @@ export const SyllableBuilder = forwardRef<SyllableBuilderRef, SyllableBuilderPro
       slot3: internalSlot3Ref.current,
     }));
 
-    const handleDrop = (slot: 1 | 2 | 3) => (e: React.TouchEvent | React.MouseEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-      onDrop?.(slot, draggingLetter || undefined);
-    };
-
     const letterSlots = [0, 1, 2];
 
     return (
@@ -36,8 +30,6 @@ export const SyllableBuilder = forwardRef<SyllableBuilderRef, SyllableBuilderPro
           <motion.div
             key={index}
             ref={index === 0 ? internalSlot1Ref : index === 1 ? internalSlot2Ref : internalSlot3Ref}
-            onMouseUp={handleDrop((index + 1) as 1 | 2 | 3)}
-            onTouchEnd={handleDrop((index + 1) as 1 | 2 | 3)}
             className={`
               w-20 h-20 md:w-32 md:h-32
               text-4xl md:text-6xl

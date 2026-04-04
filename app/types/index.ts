@@ -27,9 +27,7 @@ export interface SyllableBuilderProps {
   syllable: (string | null)[];
   isValid?: boolean;
   isInvalid?: boolean;
-  onDrop?: (slot: 1 | 2 | 3, letter?: string) => void;
   isDragging?: boolean;
-  draggingLetter?: string | null;
   showSyllableResult?: boolean;
   formedSyllable?: string;
   showExtendPrompt?: boolean;

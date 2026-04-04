@@ -385,9 +385,7 @@ export function AppContainer({ showHomeButton = false }: AppContainerProps) {
           syllable={currentSyllable}
           isValid={filledLetters.length >= 2 ? isSyllableValid : undefined}
           isInvalid={filledLetters.length >= 2 ? isSyllableInvalid : undefined}
-          onDrop={handleDrop}
           isDragging={isDragging}
-          draggingLetter={draggingLetter}
           showSyllableResult={showSyllableResult}
           formedSyllable={formedSyllable}
           showExtendPrompt={showExtendPrompt}
