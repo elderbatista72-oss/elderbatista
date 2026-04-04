@@ -90,13 +90,25 @@ export function useAudioPlayer(): UseAudioPlayerReturn {
     }
   }, [playPreloadedAudio]);
 
-  const playSyllable = useCallback(async (_syllable: string) => {
-    return;
-  }, []);
+  const playSyllable = useCallback(async (syllable: string): Promise<void> => {
+    const syllableLower = syllable.toLowerCase();
+    const firstLetter = syllableLower.charAt(0).toUpperCase();
+    const audioPath = `/assets/sons/silabas/${firstLetter}_${syllableLower}.mp3`;
+    try {
+      await playPreloadedAudio(audioPath);
+    } catch {
+      // Silently fail for syllable sounds
+    }
+  }, [playPreloadedAudio]);
 
-  const playError = useCallback(async () => {
-    return;
-  }, []);
+  const playError = useCallback(async (): Promise<void> => {
+    const audioPath = "/assets/sons/silabas/Aviso.mp3";
+    try {
+      await playPreloadedAudio(audioPath);
+    } catch {
+      // Silently fail for error sound
+    }
+  }, [playPreloadedAudio]);
 
   const stop = useCallback(() => {
     if (activeAudioRef.current) {
