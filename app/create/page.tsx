@@ -142,17 +142,6 @@ function CreatePageContent() {
           <div className="absolute inset-0 bg-gradient-to-b from-amber-100 to-amber-200" />
 
           <header className="text-center z-10 flex-shrink-0 w-full">
-            <div className="flex justify-start px-2 mb-2">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => router.push("/play")}
-                className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-xl shadow-md flex items-center gap-2 text-sm"
-              >
-                <span>←</span>
-                <span>Voltar</span>
-              </motion.button>
-            </div>
             <div className="bg-sky-200 rounded-2xl shadow-lg inline-block px-4 py-2 sm:px-6 sm:py-3 mb-1 sm:mb-2">
               <h1
                 className="font-bold text-sky-600 text-2xl sm:text-3xl md:text-4xl"
